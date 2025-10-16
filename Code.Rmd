@@ -1,0 +1,300 @@
+---
+title: "AOL-Code"
+author: "Jackie Lim"
+date: "2024-06-15"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(plotly)
+library(dplyr)
+library(leaflet)  #map
+library(ggplot2)
+library(corrplot)
+```
+
+```{r}
+listing_df <- read.csv("listings.csv",header=T, sep = ",")
+head(listing_df)
+```
+
+```{r}
+#check the missing value
+colSums(is.na(listing_df))
+```
+
+```{r}
+#check the distribution of the missing value
+plot_ly(
+  data = listing_df,
+  x = ~reviews_per_month,
+  type = "histogram"
+)
+```
+
+```{r}
+#because it's skewed so use median to compute the null value
+listing_df$reviews_per_month_imp <- listing_df$reviews_per_month
+listing_df$reviews_per_month_imp <- ifelse(is.na(listing_df$reviews_per_month_imp),       
+                                   median(listing_df$reviews_per_month_imp, na.rm = TRUE),
+                                   listing_df$reviews_per_month_imp)
+
+#clear the before computed
+listing_df$reviews_per_month <- NULL
+```
+
+```{r}
+#make west region data frame
+west_df <- listing_df[listing_df$neighbourhood_group == "West Region", ]
+
+#make east region data frame
+east_df <- listing_df[listing_df$neighbourhood_group == "East Region", ]
+
+#make north east region data frame
+northEast_df <- listing_df[listing_df$neighbourhood_group == "North-East Region", ]
+
+#make north region data frame
+north_df <- listing_df[listing_df$neighbourhood_group == "North Region", ]
+
+#make central region data frame
+central_df <- listing_df[listing_df$neighbourhood_group == "Central Region", ]
+```
+
+###AVERAGE PRICE
+```{r}
+#Central Region Average Price
+avgcentral_price_df <- central_df %>%
+  group_by(room_type) %>%
+  summarise(avg_price = mean(price))
+
+plot_ly(
+  data = avgcentral_price_df,
+  x = ~room_type,
+  y = ~avg_price,
+  type = "bar"
+) %>%
+  layout(
+    title = "Central Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Price")
+  )
+```
+
+```{r}
+#North Region Average Price
+avgnorth_price_df <- north_df %>%
+  group_by(room_type) %>%
+  summarise(avg_price = mean(price))
+
+plot_ly(
+  data = avgnorth_price_df,
+  x = ~room_type,
+  y = ~avg_price,
+  type = "bar"
+) %>%
+  layout(
+    title = "North Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Price")
+  )
+```
+
+```{r}
+#North East Region Average Price
+avgnortheast_price_df <- northEast_df %>%
+  group_by(room_type) %>%
+  summarise(avg_price = mean(price))
+
+plot_ly(
+  data = avgnortheast_price_df,
+  x = ~room_type,
+  y = ~avg_price,
+  type = "bar"
+) %>%
+  layout(
+    title = "North-East Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Price")
+  )
+```
+
+```{r}
+#East Region Average Price
+avgeast_price_df <- east_df %>%
+  group_by(room_type) %>%
+  summarise(avg_price = mean(price))
+
+plot_ly(
+  data = avgeast_price_df,
+  x = ~room_type,
+  y = ~avg_price,
+  type = "bar"
+) %>%
+  layout(
+    title = "East Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Price")
+  )
+```
+
+###AVERAGE AVAILABILITY
+```{r}
+#Central Region Average Availability
+avgcentral_avail_df <- central_df %>%
+  group_by(room_type) %>%
+  summarise(avg_avail = mean(availability_365))
+
+plot_ly(
+  data = avgcentral_avail_df,
+  x = ~room_type,
+  y = ~avg_avail,
+  type = "bar"
+) %>%
+  layout(
+    title = "Central Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Availability")
+  )
+```
+
+```{r}
+#North Region Average Availability
+avgnorth_avail_df <- north_df %>%
+  group_by(room_type) %>%
+  summarise(avg_avail = mean(availability_365))
+
+plot_ly(
+  data = avgnorth_avail_df,
+  x = ~room_type,
+  y = ~avg_avail,
+  type = "bar"
+) %>%
+  layout(
+    title = "North Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Availability")
+  )
+```
+
+```{r}
+#North East Region Average Availability
+avgnortheast_avail_df <- northEast_df %>%
+  group_by(room_type) %>%
+  summarise(avg_avail = mean(availability_365))
+
+plot_ly(
+  data = avgnortheast_avail_df,
+  x = ~room_type,
+  y = ~avg_avail,
+  type = "bar"
+) %>%
+  layout(
+    title = "North-East Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Availability")
+  )
+```
+
+```{r}
+#East Region Average Availability
+avgeast_avail_df <- east_df %>%
+  group_by(room_type) %>%
+  summarise(avg_avail = mean(availability_365))
+
+plot_ly(
+  data = avgeast_avail_df,
+  x = ~room_type,
+  y = ~avg_avail,
+  type = "bar"
+) %>%
+  layout(
+    title = "East Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Availability")
+  )
+```
+
+```{r}
+#West Region Average Availability
+avgwest_avail_df <- west_df %>%
+  group_by(room_type) %>%
+  summarise(avg_avail = mean(availability_365))
+
+plot_ly(
+  data = avgwest_avail_df,
+  x = ~room_type,
+  y = ~avg_avail,
+  type = "bar"
+) %>%
+  layout(
+    title = "West Region",
+    xaxis = list(title = "Room Type"),
+    yaxis = list(title = "Average Availability")
+  )
+```
+
+###Count how many airbnb per region
+```{r}
+#count by the neighbourhood_group
+neighbourhood_group_counts <- listing_df %>%
+  group_by(neighbourhood_group) %>%
+  summarize(count = n())
+
+#make the barplot
+plot_ly(
+  data = neighbourhood_group_counts,
+  x = ~neighbourhood_group,
+  y = ~count,
+  type = "bar"
+)
+```
+
+###Make map distribution for the airBnB
+```{r}
+plot_ly(
+  data = listing_df,
+  type = "scattermapbox",
+  lat = ~latitude,
+  lon = ~longitude,
+  mode = "markers",
+  color = ~room_type,
+  marker = list(size = 9),
+  text = ~paste("ID:", id, "<br>Price:", price,"$", "<br>Type:", room_type,
+                "<br>Min Nights:", minimum_nights, "<br>Availability :", 
+                availability_365, "<br>Total Reviews :", number_of_reviews),
+  hoverinfo = "text"
+) %>%
+  layout(
+    title = "Airbnb Listings Interactive Map",
+    mapbox = list(
+      style = "open-street-map",
+      zoom = 10,
+      center = list(lat = mean(listing_df$latitude), lon = mean(listing_df$longitude))
+    )
+  )
+```
+
+
+###Make donut chart to show percentage of each type of rooms
+```{r}
+room_type_percentages <- listing_df %>%
+  group_by(room_type) %>%
+  summarise(count = n()) %>%
+  mutate(percentage = count / sum(count) * 100)
+
+plot_ly(
+  data = room_type_percentages,
+  labels = ~room_type,
+  values = ~percentage,
+  type = 'pie',
+  textinfo = 'label+percent',
+  insidetextorientation = 'radial',
+  hole = 0.4
+) %>%
+  layout(
+    title = "Percentage of Each Room Type",
+    showlegend = TRUE
+  )
+```
+
